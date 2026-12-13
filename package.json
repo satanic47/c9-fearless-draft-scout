@@ -1,0 +1,10 @@
+{
+  "name": "c9-fearless-draft-scout",
+  "version": "1.0.0",
+  "description": "Cloud9 x JetBrains Sky's The Limit: Fearless Draft & Macro Scout powered by GRID esports data",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/scout.test.mjs"
+  },
+  "license": "MIT"
+}

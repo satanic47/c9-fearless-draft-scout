@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud9 Fearless Draft &amp; Macro Scout (GRID)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #0B1120; color: #F8FAFC; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 24px; }
+    h1 { margin: 0 0 6px; font-size: 28px; color: #38BDF8; }
+    .sub { color: #94A3B8; margin: 0 0 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .card { background: #1E293B; border: 1px solid #334155; border-radius: 10px; padding: 16px; }
+    select, button { padding: 8px 12px; border-radius: 6px; border: 1px solid #475569; background: #0F172A; color: #F8FAFC; font-size: 14px; }
+    button.primary { background: #0284C7; border-color: #0284C7; font-weight: 600; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #334155; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Cloud9 · Fearless Draft &amp; Macro Scout</h1>
+    <p class="sub">Series-aware LoL draft assistant powered by GRID telemetry &amp; built with JetBrains WebStorm.</p>
+    <div class="grid">
+      <div class="card">
+        <h2>1. Series Lockout (Prior Games)</h2>
+        <p>Comma-separated champions already played in Games 1–2:</p>
+        <input id="locked" style="width:100%;padding:8px;border-radius:6px;background:#0F172A;color:#fff;border:1px solid #475569" value="Azir, Vi, Rell" />
+        <p style="margin-top:12px">Role Filter:
+          <select id="role">
+            <option value="">All Roles</option>
+            <option>Top</option><option>Jungle</option><option>Mid</option><option>ADC</option><option>Support</option>
+          </select>
+          <button id="run" class="primary">Recommend Picks</button>
+        </p>
+      </div>
+      <div class="card">
+        <h2>2. Top Draft Recommendations</h2>
+        <table>
+          <thead><tr><th>Champion</th><th>Role</th><th>Dmg</th><th>Win%</th><th>Score</th></tr></thead>
+          <tbody id="out"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <script type="module">
+    import { recommendPicks } from './src/scoutEngine.js';
+    function render() {
+      const prior = document.getElementById('locked').value.split(',').map(s => s.trim()).filter(Boolean);
+      const role = document.getElementById('role').value || null;
+      const recs = recommendPicks({ priorPickedNames: prior, allyPicks: ['Rumble'], enemyPicks: ['Orianna'], targetRole: role });
+      document.getElementById('out').innerHTML = recs.slice(0, 6).map(r =>
+        `<tr><td>${r.name}</td><td>${r.role}</td><td>${r.damage}</td><td>${Math.round(r.winRate*100)}%</td><td><strong>${r.scoutScore}</strong></td></tr>`
+      ).join('');
+    }
+    document.getElementById('run').addEventListener('click', render);
+    render();
+  </script>
+</body>
+</html>
